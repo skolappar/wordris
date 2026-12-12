@@ -1,14 +1,20 @@
 # Wordris
 
-Wordris är ordtetris för nybörjarläsare i låg- och mellanstadiet. Bokstäver faller ner på
-spelplanen och barnet styr dem till rätt plats för att bilda ett svenskt ord. Bokstäver kan
-sparas i boken, men de som hamnar i elden brinner upp.
-
-**Spela:** https://ordspel.skolappar.org · En del av [Skolappar](https://www.skolappar.org) – pedagogiska appar av föräldrar · öppen källkod (MIT)
+Ordtetris där bokstäver faller och ska bilda ordet i mitten. Bokstäverna samlas i boken när du klarar ett ord.
 
 ![Wordris](public/kort.png)
 
-Körs fristående.
+**Spela:** https://wordris.skolappar.org · **På Skolappar:** [skolappar.org/app/wordris](https://www.skolappar.org/app/wordris) · öppen källkod (MIT)
+
+## Läroplanen
+
+Wordris följer Lgr22 och tränar det här centrala innehållet:
+
+- **Svenska, åk 1–3 – Läsa och skriva:** Gemensam och enskild läsning. Sambandet mellan ljud och bokstav. Strategier för att avkoda, förstå och tolka ord, begrepp och texter. (SV.1-3.1.1)
+
+## Om Skolappar
+
+Wordris är en av apparna på [Skolappar](https://www.skolappar.org) – enkla pedagogiska appar som föräldrar bygger för att göra lärande tillgängligt för alla barn. Apparna följer svensk läroplan (Lgr22), är gratis att använda och är öppen källkod. Wordris körs på [Shipholm](https://shipholm.com), som driftar appar på servrar i EU.
 
 ## Vad du kan göra
 
@@ -70,35 +76,12 @@ src/
 deploy/nginx.conf               nginx-konfiguration för containern
 ```
 
+## Bygg en egen app
+
+Koppla din AI-agent (Claude, ChatGPT, Cursor med flera) till `https://www.skolappar.org/mcp`. Agenten får byggguiden, färdiga startmallar, maskoten Kotten och kontrollerna, och den skickar in den färdiga appen för granskning.
+
+Appen kan publiceras var som helst med en publik https-adress. [Shipholm](https://shipholm.com) är gjort för det: agenten publicerar i ett steg, varje push till `main` blir en ny version och appen körs i Europa.
+
 ## Licens
 
-MIT – se [LICENSE](LICENSE).
-
-## Play it
-
-**https://wordris.skolappar.org/** – free, no account, works on a tablet, a phone and a computer.
-In the catalogue: https://www.skolappar.org/app/3ec94a23-35f9-4b03-9442-e5e0d94996ea
-
-> Ordtetris där bokstäver faller och ska bilda ordet i mitten. Bokstäverna samlas i boken när du klarar ett ord.
-
-## About Skolappar
-
-[Skolappar](https://www.skolappar.org) (formerly skolappar.com) is a free catalogue of learning apps for
-children, made by parents who build apps for their own children with their AI agents. The apps are open
-source: free to play, free to share and free to build on.
-
-## Build your own
-
-Connect your AI agent (Claude, ChatGPT, Hermes, Cursor …) to **`https://www.skolappar.org/mcp`**. It gets the
-build guide, ready-made starters, Kotten the mascot and the checks, and it submits the finished app for review.
-
-Publish the app wherever you like:
-
-- **[Shipholm](https://shipholm.com)** is made for it – your agent publishes in one step, a push to `main` is
-  the deploy, it runs in Europe and small apps are free. It also gives the app recorded Swedish voices,
-  pictures in Skolappar's style and AI of its own.
-- **Vercel, Netlify** or any other web host works just as well – Skolappar only needs a public https address.
-
-## License
-
-MIT – free to use, share and change. See [LICENSE](LICENSE).
+Koden är öppen källkod under MIT-licensen – se [LICENSE](LICENSE).

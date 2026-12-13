@@ -11,7 +11,7 @@ const FIRE_MAX_ROW = 6; // Max 6 to leave clearance above target row 8
 export interface GameModelState {
   activeLetter: ActiveLetter | null;
   placedLetters: PlacedLetter[];
-  matchedLetters: Position[];
+  matchedLetters: (Position & { letter: string })[];   // the letter too: the spawn bias counts what is still missing
   collectedLetters: string[];
   burnedLetters: string[];
   isWordCompleted: boolean;
@@ -48,9 +48,11 @@ export const getRandomBookPosition = (currentWord: string): Position => {
 
 export const getRandomFirePosition = (currentWord: string, bookPosition: Position): Position => {
   const allowedX = getAllowedXPositions(currentWord).filter(x => x !== bookPosition.x);
-  const x = allowedX.length > 0 
+  // a long word leaves no free column: then at least never the book's column (the two would share a cell)
+  const anyX = Array.from({ length: GRID_WIDTH }, (_, i) => i).filter(x => x !== bookPosition.x);
+  const x = allowedX.length > 0
     ? allowedX[Math.floor(Math.random() * allowedX.length)]
-    : Math.floor(Math.random() * GRID_WIDTH);
+    : anyX[Math.floor(Math.random() * anyX.length)];
   const y = Math.floor(Math.random() * (FIRE_MAX_ROW - FIRE_MIN_ROW + 1)) + FIRE_MIN_ROW;
   return { x, y };
 };
@@ -264,7 +266,7 @@ export const updateLetterPosition = (state: GameModelState): MoveResult => {
 
   if (currentTargetIndex !== -1) {
     const targetPos = targetPositions[currentTargetIndex];
-    const newMatchedLetters = [...matchedLetters, { x: targetPos.x, y: targetPos.y }];
+    const newMatchedLetters = [...matchedLetters, { x: targetPos.x, y: targetPos.y, letter }];
     const isCompleted = newMatchedLetters.length === currentWord.length;
 
     return {

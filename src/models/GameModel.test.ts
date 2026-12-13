@@ -23,7 +23,7 @@ describe("GameModel", () => {
     const targets = getTargetPositions(s.currentWord);
     const last = targets[targets.length - 1];
     const state = { ...s, bookPosition: { x: 99, y: 99 }, firePosition: { x: 99, y: 99 },
-      matchedLetters: targets.slice(0, -1).map(({ x, y }) => ({ x, y })),
+      matchedLetters: targets.slice(0, -1).map(({ x, y, letter }) => ({ x, y, letter })),
       activeLetter: { id: 1, letter: last.letter, position: { x: last.x, y: last.y - 1 } } };
     const r = updateLetterPosition(state);
     expect(r.event).toBe("completed");

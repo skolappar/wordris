@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createInitialState, updateLetterPosition, spawnLetter, getTargetPositions, moveLetter } from "./GameModel";
+import { createInitialState, updateLetterPosition, spawnLetter, getTargetPositions, moveLetter, createBoard } from "./GameModel";
 import { GRID_HEIGHT, MAX_BURNED } from "@/constants/gameConstants";
 
 const withFallingAtBottom = (letter = "Q") => {
@@ -76,5 +76,13 @@ describe("GameModel", () => {
       expect(r.event).toBe("collected");
       expect(r.newState.collectedLetters).toContain("U");
     });
+  });
+
+  it("den fallande bokstaven ritas ovanpå ordets rad", () => {
+    const s = createInitialState();
+    const t = getTargetPositions(s.currentWord)[0];
+    const other = t.letter === "Q" ? "Z" : "Q";
+    const state = { ...s, activeLetter: { id: 1, letter: other, position: { x: t.x, y: t.y } } };
+    expect(createBoard(state)[t.y][t.x]).toBe(other);
   });
 });

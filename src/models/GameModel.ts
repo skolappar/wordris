@@ -323,12 +323,6 @@ export const createBoard = (state: GameModelState): (string | null)[][] => {
   board[bookPosition.y][bookPosition.x] = "📚";
   board[firePosition.y][firePosition.x] = "🔥";
 
-  // Place active letter
-  if (activeLetter) {
-    const { letter, position } = activeLetter;
-    board[position.y][position.x] = letter;
-  }
-
   // Place matched/placed letters
   placedLetters.forEach(({ letter, position }) => {
     board[position.y][position.x] = letter;
@@ -341,6 +335,12 @@ export const createBoard = (state: GameModelState): (string | null)[][] => {
       board[y][x] = letter;
     }
   });
+
+  // The falling letter last: it is drawn on top of the word's row as it passes
+  if (activeLetter) {
+    const { letter, position } = activeLetter;
+    board[position.y][position.x] = letter;
+  }
 
   return board;
 };

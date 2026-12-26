@@ -15,7 +15,7 @@ const sideBtn =
 const GameBoard = () => {
   const {
     board, collectedLetters, burnedLetters, soundEnabled, toggleSound, speak,
-    isTargetPosition, isMatchedPosition, speedLevel, setSpeedLevel, moveActiveLetter,
+    isTargetPosition, isMatchedPosition, isActivePosition, speedLevel, setSpeedLevel, moveActiveLetter,
     startFastFall, stopFastFall, restartGame, currentWord, score, wordsCompleted,
     isGameOver, isPaused, togglePause,
   } = useGameController();
@@ -93,7 +93,7 @@ const GameBoard = () => {
             aria-label={`Spelplan. Bilda ordet ${currentWord}. Styr med piltangenterna, håll in mellanslag för att släppa snabbt.`}
             className="relative touch-none select-none rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            <GameGrid board={board} isTargetPosition={isTargetPosition} isMatchedPosition={isMatchedPosition} />
+            <GameGrid board={board} isTargetPosition={isTargetPosition} isMatchedPosition={isMatchedPosition} isActivePosition={isActivePosition} />
             {(isPaused || isGameOver) && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-2xl bg-background/90 p-4 text-center">
                 <p className="text-2xl font-bold text-foreground">

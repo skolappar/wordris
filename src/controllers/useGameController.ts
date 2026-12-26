@@ -265,6 +265,11 @@ export function useGameController() {
     return gameState.matchedLetters.some(match => match.x === col && match.y === row);
   }, [gameState.matchedLetters]);
 
+  const activePosition = gameState.activeLetter?.position;
+  const isActivePosition = useCallback((row: number, col: number): boolean => {
+    return activePosition?.x === col && activePosition?.y === row;
+  }, [activePosition?.x, activePosition?.y]);
+
   return {
     // State
     board,
@@ -294,5 +299,6 @@ export function useGameController() {
     // Helpers
     isTargetPosition,
     isMatchedPosition,
+    isActivePosition,
   };
 }

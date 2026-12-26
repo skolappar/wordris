@@ -29,10 +29,10 @@ const Letter = ({ letter, isActive, isTarget, isMatched }: LetterProps) => {
   return (
     <div
       className={`letter-block ${
-        isMatched
-          ? "bg-success text-success-foreground letter-block-matched celebration"
-          : isActive
+        isActive
           ? "bg-primary text-primary-foreground scale-110 letter-block-active"
+          : isMatched
+          ? "bg-success text-success-foreground letter-block-matched celebration"
           : isTarget
           ? "bg-primary/15 text-target border-2 border-primary/50"
           : "bg-primary text-primary-foreground"

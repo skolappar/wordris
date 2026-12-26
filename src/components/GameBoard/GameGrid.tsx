@@ -5,9 +5,10 @@ interface GameGridProps {
   board: (string | null)[][];
   isTargetPosition: (row: number, col: number) => boolean;
   isMatchedPosition: (row: number, col: number) => boolean;
+  isActivePosition: (row: number, col: number) => boolean;
 }
 
-const GameGrid = ({ board, isTargetPosition, isMatchedPosition }: GameGridProps) => {
+const GameGrid = ({ board, isTargetPosition, isMatchedPosition, isActivePosition }: GameGridProps) => {
   return (
     <div className="relative bg-card/80 backdrop-blur-sm rounded-2xl p-2 sm:p-4 shadow-xl">
       <div className="grid gap-1" style={{ gridTemplateRows: `repeat(${board.length}, 1fr)` }}>
@@ -17,7 +18,7 @@ const GameGrid = ({ board, isTargetPosition, isMatchedPosition }: GameGridProps)
               <Letter
                 key={`${rowIndex}-${colIndex}`}
                 letter={cell}
-                isActive={cell !== null && cell !== "🔥" && cell !== "📚"}
+                isActive={isActivePosition(rowIndex, colIndex)}
                 isTarget={isTargetPosition(rowIndex, colIndex)}
                 isMatched={isMatchedPosition(rowIndex, colIndex)}
               />

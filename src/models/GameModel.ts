@@ -126,11 +126,12 @@ export const getRemainingWordLetters = (state: GameModelState): string[] => {
   return remaining;
 };
 
-// Väljer nästa bokstav. Med LETTER_BIAS sannolikhet tas en bokstav som
-// fortfarande behövs för ordet, annars en slumpad – aldrig en som redan bränts.
+// Picks the next letter. With LETTER_BIAS probability a letter the word still needs –
+// burned or not, or a word whose letter burned could never be finished. Otherwise a
+// random letter, never one that has burned.
 export const pickSpawnLetter = (state: GameModelState): string => {
   const burned = new Set(state.burnedLetters);
-  const remaining = getRemainingWordLetters(state).filter((l) => !burned.has(l));
+  const remaining = getRemainingWordLetters(state);
   if (remaining.length > 0 && Math.random() < LETTER_BIAS) {
     return remaining[Math.floor(Math.random() * remaining.length)];
   }
@@ -217,8 +218,8 @@ export const updateLetterPosition = (state: GameModelState): MoveResult => {
   const isNearBook = (
     // Directly above book (falling into it)
     (activeLetter.position.x === bookPosition.x && activeLetter.position.y === bookPosition.y - 1) ||
-    // Same row as book and adjacent horizontally (moving into it from side)
-    (activeLetter.position.y === bookPosition.y && Math.abs(activeLetter.position.x - bookPosition.x) <= 1)
+    // On the book's square: moved into it from the side (a letter falling past in the next column is not caught)
+    (activeLetter.position.y === bookPosition.y && activeLetter.position.x === bookPosition.x)
   );
   
   if (isNearBook) {
@@ -237,8 +238,8 @@ export const updateLetterPosition = (state: GameModelState): MoveResult => {
   const isNearFire = (
     // Directly above fire
     (activeLetter.position.x === firePosition.x && activeLetter.position.y === firePosition.y - 1) ||
-    // Same row as fire and adjacent horizontally
-    (activeLetter.position.y === firePosition.y && Math.abs(activeLetter.position.x - firePosition.x) <= 1)
+    // On the fire's square: moved into it from the side (a letter falling past in the next column is not caught)
+    (activeLetter.position.y === firePosition.y && activeLetter.position.x === firePosition.x)
   );
   
   if (isNearFire) {
@@ -322,12 +323,6 @@ export const createBoard = (state: GameModelState): (string | null)[][] => {
   board[bookPosition.y][bookPosition.x] = "📚";
   board[firePosition.y][firePosition.x] = "🔥";
 
-  // Place active letter
-  if (activeLetter) {
-    const { letter, position } = activeLetter;
-    board[position.y][position.x] = letter;
-  }
-
   // Place matched/placed letters
   placedLetters.forEach(({ letter, position }) => {
     board[position.y][position.x] = letter;
@@ -340,6 +335,12 @@ export const createBoard = (state: GameModelState): (string | null)[][] => {
       board[y][x] = letter;
     }
   });
+
+  // The falling letter last: it is drawn on top of the word's row as it passes
+  if (activeLetter) {
+    const { letter, position } = activeLetter;
+    board[position.y][position.x] = letter;
+  }
 
   return board;
 };

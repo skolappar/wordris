@@ -16,8 +16,6 @@ import { SPEED_LEVELS, SpeedLevel } from "@/constants/gameConstants";
 import { report } from "@/lib/skolappar";
 
 const FAST_FALL_SPEED = 100;
-// A whole game is one round; its result is the share of this many words the child completed.
-const ROUND_GOAL_WORDS = 3;
 
 export function useGameController() {
   const { toast } = useToast();
@@ -30,6 +28,19 @@ export function useGameController() {
   const gameStateRef = useRef(gameState);
   const isFastFallingRef = useRef(false);
   const newRoundTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A round is one word: round_start when its letters begin to fall, round_done when it is
+  // finished (100) or the game ends before it is (the share of its letters in place).
+  const roundOpenRef = useRef(false);
+  const startRound = useCallback(() => {
+    if (roundOpenRef.current) return;
+    roundOpenRef.current = true;
+    report("round_start");
+  }, []);
+  const endRound = useCallback((result: number) => {
+    if (!roundOpenRef.current) return;
+    roundOpenRef.current = false;
+    report("round_done", result);
+  }, []);
   const [isPaused, setIsPaused] = useState(false);
   // Nothing falls behind the start screen: the game waits until the child presses Spela
   const [waitingForStart, setWaitingForStart] = useState(
@@ -112,10 +123,7 @@ export function useGameController() {
           showToastAndSpeak("Oj, elden! 🔥", `Bokstaven ${result.letter} brann upp.`);
           break;
         case 'gameover': {
-          // A round is a whole game, from start to "Spelet är slut". The result is how far the
-          // child got towards ROUND_GOAL_WORDS words, the letters in place of the last word included.
-          const words = currentState.wordsCompleted + currentState.matchedLetters.length / currentState.currentWord.length;
-          report("round_done", Math.min(100, Math.round((words / ROUND_GOAL_WORDS) * 100)));
+          endRound(Math.round((currentState.matchedLetters.length / currentState.currentWord.length) * 100));
           showToastAndSpeak("Spelet är slut", "För många bokstäver brann upp. Tryck på Spela igen!");
           break;
         }
@@ -123,15 +131,17 @@ export function useGameController() {
           // Optional: sound for match
           break;
         case 'completed':
+          endRound(100);
           showToastAndSpeak("Grattis! 🎉", "Du klarade ordet! Ett nytt ord kommer snart.");
           if (newRoundTimeoutRef.current) clearTimeout(newRoundTimeoutRef.current);
           newRoundTimeoutRef.current = setTimeout(() => {
             setGameState(current => startNewRound(current));
+            startRound();
           }, 2000);
           break;
       }
     }
-  }, [showToastAndSpeak]);
+  }, [showToastAndSpeak, startRound, endRound]);
 
   // Fast fall controls
   const startFastFall = useCallback(() => {
@@ -241,10 +251,10 @@ export function useGameController() {
     if (newRoundTimeoutRef.current) clearTimeout(newRoundTimeoutRef.current);
   }, []);
 
-  // The first game starts as soon as the game is shown.
+  // The first word starts when play does: after Spela on the start screen.
   useEffect(() => {
-    report("round_start");
-  }, []);
+    if (!waitingForStart) startRound();
+  }, [waitingForStart, startRound]);
 
   const togglePause = useCallback(() => setIsPaused(p => !p), []);
 
@@ -253,8 +263,10 @@ export function useGameController() {
     if (newRoundTimeoutRef.current) clearTimeout(newRoundTimeoutRef.current);
     setIsPaused(false);
     setGameState(createInitialState());
-    report("round_start");
-  }, []);
+    // a word left unfinished is not done; the new game's word is a new round
+    roundOpenRef.current = false;
+    startRound();
+  }, [startRound]);
 
   // Helper functions for view
   const isTargetPosition = useCallback((row: number, col: number): boolean => {
@@ -264,6 +276,11 @@ export function useGameController() {
   const isMatchedPosition = useCallback((row: number, col: number): boolean => {
     return gameState.matchedLetters.some(match => match.x === col && match.y === row);
   }, [gameState.matchedLetters]);
+
+  const activePosition = gameState.activeLetter?.position;
+  const isActivePosition = useCallback((row: number, col: number): boolean => {
+    return activePosition?.x === col && activePosition?.y === row;
+  }, [activePosition?.x, activePosition?.y]);
 
   return {
     // State
@@ -294,5 +311,6 @@ export function useGameController() {
     // Helpers
     isTargetPosition,
     isMatchedPosition,
+    isActivePosition,
   };
 }

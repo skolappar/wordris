@@ -32,11 +32,31 @@ describe("bokstavsbias i Wordris", () => {
     expect(getRemainingWordLetters(state).sort()).toEqual(["A", "T", "T"]);
   });
 
-  it("brända bokstäver spawnas inte", () => {
+  it("en bränd bokstav som ordet behöver kommer tillbaka", () => {
     const base = createInitialState();
     const state = {
       ...base,
-      currentWord: "Ö",
+      currentWord: "UGGLA",
+      matchedLetters: [
+        { letter: "U", x: 1, y: 8 }, { letter: "G", x: 2, y: 8 },
+        { letter: "G", x: 3, y: 8 }, { letter: "A", x: 5, y: 8 },
+      ],
+      burnedLetters: ["L"],
+    };
+    let l = 0;
+    for (let i = 0; i < 400; i++) {
+      const next = spawnLetter({ ...state, activeLetter: null });
+      if (next?.activeLetter?.letter === "L") l++;
+    }
+    // L is the only letter still missing: about three of four spawns
+    expect(l / 400).toBeGreaterThan(0.6);
+  });
+
+  it("brända bokstäver som ordet inte behöver kommer inte som slumpbokstav", () => {
+    const base = createInitialState();
+    const state = {
+      ...base,
+      currentWord: "KATT",
       matchedLetters: [],
       burnedLetters: ["Ö"],
     };

@@ -24,8 +24,8 @@ Wordris är en av apparna på [Skolappar](https://www.skolappar.org) – enkla p
   surfplatta finns stora knappar under spelplanen.
 - **Boken**: styr en bokstav dit för att spara den. Tryck på en sparad bokstav så läses den upp.
 - **Elden**: bokstäver som når elden brinner upp. När tio bokstäver har brunnit är spelet slut.
-- **Smart slump**: de flesta nya bokstäver hör till ordet, och brända bokstäver kommer inte
-  tillbaka.
+- **Smart slump**: de flesta nya bokstäver hör till ordet. En bränd bokstav kommer bara
+  tillbaka om ordet fortfarande behöver den.
 - **Tre hastigheter**: lätt, normal och svår.
 - **Uppläsning** av händelser med webbläsarens svenska röst. Ljudet går att stänga av.
 - Paus, starta om, poäng och antal klarade ord.

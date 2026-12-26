@@ -31,11 +31,20 @@ const Index = () => {
     }
   };
 
+  // The hint's time starts when play does, not while the start screen still covers it
+  const [started, setStarted] = useState(() => !document.getElementById("startskarm"));
   useEffect(() => {
-    if (!showHint) return;
+    if (started) return;
+    const start = () => setStarted(true);
+    document.addEventListener("startskarm:spela", start);
+    return () => document.removeEventListener("startskarm:spela", start);
+  }, [started]);
+
+  useEffect(() => {
+    if (!showHint || !started) return;
     const t = setTimeout(hideHint, 12000);
     return () => clearTimeout(t);
-  }, [showHint]);
+  }, [showHint, started]);
 
   return (
     <main className="min-h-dvh bg-background flex flex-col items-center justify-center px-2 pt-24 pb-4 sm:p-4">
@@ -86,7 +95,7 @@ const Index = () => {
           onClick={hideHint}
           className="mb-3 max-w-md rounded-xl bg-primary/10 px-4 py-2 text-center text-base text-primary"
         >
-          Styr bokstäverna med pilarna och bilda ordet. Tryck här för att börja.
+          Styr bokstäverna med pilarna och bilda ordet. Tryck här för att stänga.
         </button>
       )}
       <div className="flex justify-center w-full">

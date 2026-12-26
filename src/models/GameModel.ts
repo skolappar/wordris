@@ -126,11 +126,12 @@ export const getRemainingWordLetters = (state: GameModelState): string[] => {
   return remaining;
 };
 
-// Väljer nästa bokstav. Med LETTER_BIAS sannolikhet tas en bokstav som
-// fortfarande behövs för ordet, annars en slumpad – aldrig en som redan bränts.
+// Picks the next letter. With LETTER_BIAS probability a letter the word still needs –
+// burned or not, or a word whose letter burned could never be finished. Otherwise a
+// random letter, never one that has burned.
 export const pickSpawnLetter = (state: GameModelState): string => {
   const burned = new Set(state.burnedLetters);
-  const remaining = getRemainingWordLetters(state).filter((l) => !burned.has(l));
+  const remaining = getRemainingWordLetters(state);
   if (remaining.length > 0 && Math.random() < LETTER_BIAS) {
     return remaining[Math.floor(Math.random() * remaining.length)];
   }

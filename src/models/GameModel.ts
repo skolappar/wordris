@@ -218,8 +218,8 @@ export const updateLetterPosition = (state: GameModelState): MoveResult => {
   const isNearBook = (
     // Directly above book (falling into it)
     (activeLetter.position.x === bookPosition.x && activeLetter.position.y === bookPosition.y - 1) ||
-    // Same row as book and adjacent horizontally (moving into it from side)
-    (activeLetter.position.y === bookPosition.y && Math.abs(activeLetter.position.x - bookPosition.x) <= 1)
+    // On the book's square: moved into it from the side (a letter falling past in the next column is not caught)
+    (activeLetter.position.y === bookPosition.y && activeLetter.position.x === bookPosition.x)
   );
   
   if (isNearBook) {
@@ -238,8 +238,8 @@ export const updateLetterPosition = (state: GameModelState): MoveResult => {
   const isNearFire = (
     // Directly above fire
     (activeLetter.position.x === firePosition.x && activeLetter.position.y === firePosition.y - 1) ||
-    // Same row as fire and adjacent horizontally
-    (activeLetter.position.y === firePosition.y && Math.abs(activeLetter.position.x - firePosition.x) <= 1)
+    // On the fire's square: moved into it from the side (a letter falling past in the next column is not caught)
+    (activeLetter.position.y === firePosition.y && activeLetter.position.x === firePosition.x)
   );
   
   if (isNearFire) {
